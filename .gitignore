@@ -1,0 +1,12 @@
+.venv/
+.build/
+__pycache__/
+*.py[cod]
+*.mp4
+*.wav
+*.flac
+*.bin
+/Hello World*.jpg
+/Arc Light.html
+.DS_Store
+Thumbs.db

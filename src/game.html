@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>弧光 · Arc Light — Hello World</title>
+<style>
+@font-face{font-family:arc;src:url('data:font/ttf;base64,__Display__') format('truetype');font-weight:400 800;font-display:swap}
+@font-face{font-family:mono;src:url('data:font/ttf;base64,__SpaceMono__') format('truetype');font-display:swap}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;margin:0;overscroll-behavior:none;touch-action:none}
+body{background:#080818;color:#f8fafc;font-family:mono,"Microsoft YaHei","PingFang SC",sans-serif;--cyan:#aaf6ff;--amb:#ffd38a;--edge:clamp(18px,4.5vw,83px);--gap:clamp(16px,4.6vh,63px)}
+#track,.vignette,#panel{position:fixed;inset:0;width:100%;height:100%}
+.vignette{pointer-events:none;background:linear-gradient(#050719c4,transparent 30%,transparent 61%,#020419c9 98%),radial-gradient(ellipse,transparent 48%,#04011742)}
+header,#bottom,#hud{position:fixed;display:flex;align-items:center;justify-content:space-between;left:var(--edge);right:var(--edge);font-size:clamp(11px,1.16vw,18px);letter-spacing:.12em;z-index:3}
+header{top:max(var(--gap),env(safe-area-inset-top))}
+.brand{font-family:arc,sans-serif;font-weight:800;font-size:clamp(15px,1.75vw,30px);letter-spacing:-.025em;display:flex;gap:.76em;align-items:center}
+.brand:before{content:'';width:1.52em;height:.81em;background:repeating-linear-gradient(90deg,var(--cyan) 0 21%,transparent 21% 35%);transform:skewX(-25deg)}
+nav{display:flex;gap:11px}
+button{font:inherit;cursor:pointer;color:inherit;letter-spacing:.088em;background:#07112786;border:1px solid #b7e4ff66;padding:.74em 1.11em;border-radius:3px;touch-action:manipulation}
+button:hover,button:focus-visible{outline:1px solid var(--cyan);background:#163456e3}
+button:active{transform:scale(.965)}
+#panel{display:flex;justify-content:space-between;flex-direction:column;align-items:center;text-align:center;padding:18vh 1em 8vh;z-index:2;background:linear-gradient(#00031773,transparent 75%,#02081875)}
+.eyebrow{font-size:clamp(11px,1.2vw,21px);letter-spacing:.29em;color:var(--cyan);text-shadow:0 1px 7px #020518}
+h1{font:800 clamp(29px,8.53vw,144px)/1.1 arc,sans-serif;margin:.12em 0 .18em;letter-spacing:-.018em;text-shadow:0 .036em .16em #06071d;white-space:nowrap}
+#notes{font-size:clamp(13px,1.24vw,21px);font-weight:500;letter-spacing:.15em;text-shadow:0 2px 6px #050719}
+#start{font-size:clamp(15px,1.3vw,24px);line-height:1.3;text-transform:uppercase;min-width:15em;border:0;background:#b4f6ff;color:#021429;padding:1.06em 1.71em;margin-bottom:1.3em;box-shadow:0 4px 32px #61e3ff5c;clip-path:polygon(1.1em 0,100% 0,100% calc(100% - 1.1em),calc(100% - 1.1em) 100%,0 100%,0 1.1em)}
+#start:hover,#start:focus-visible{background:#fff}
+.help{font-size:clamp(11px,1.02vw,18px);line-height:1.9;color:#ecf6ff;text-shadow:0 2px 10px #05081f}
+#hud{align-items:start;top:calc(var(--gap) + 65px);pointer-events:none}
+.stat{display:flex;flex-direction:column;gap:.25em;color:var(--cyan)}
+.stat:last-child{text-align:right}
+.stat strong{font:740 clamp(25px,3.1vw,63px)/1.1 arc,sans-serif;letter-spacing:0;color:#fff}
+#bottom{bottom:max(var(--gap),env(safe-area-inset-bottom))}
+.steer{font:500 2.5rem/1 mono,sans-serif;border-color:#c9ffff7d;padding:.12em .7em;background:#090d2796}
+#dir{display:flex;flex-direction:column;gap:.75em;align-items:center;justify-content:center}
+#dir span{color:var(--amb);text-shadow:1px 1px 5px #000}
+#lanes{display:flex;gap:.72em}
+#lanes i{width:clamp(24px,4.2vw,74px);height:.67em;background:#badbff43;box-shadow:0 0 12px #050f206f;border-radius:2px}
+#lanes i.target{background:var(--amb);box-shadow:0 0 14px #ffbb6d88}
+#lanes i.here{outline:2px solid var(--cyan);outline-offset:2px}
+#call{position:fixed;top:28%;left:0;right:0;text-align:center;font:800 clamp(29px,5.72vw,88px) arc,sans-serif;letter-spacing:-.04em;text-shadow:0 3px 24px #05081f;pointer-events:none}
+#call.small{font:500 clamp(16px,1.62vw,32px) mono,sans-serif;letter-spacing:.2em;top:22%}
+#progress{position:fixed;height:4px;width:0;left:0;top:0;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+@media (max-width:660px){#panel{padding:22vh 1.25em 10vh}h1{font-size:9.8vw}.brand{font-size:14px}nav button{font-size:11px;padding:10px 8px}#notes{line-height:1.74}#hud{top:calc(var(--gap) + 62px)}.steer{padding:.25em .52em}#bottom{bottom:6vh}}
+@media (max-height:510px){#panel{padding:17vh 10px 3vh}h1{font-size:12vh}#start{padding:.55em 2em;margin-bottom:.54em}.help{line-height:1.48}#hud{top:calc(var(--gap) + 48px)}#bottom{bottom:15px}.steer{padding:.06em .6em}}
+</style></head>
+<body>
+<canvas id="track" aria-label="弧光，三条赛道"></canvas>
+<div class="vignette"></div>
+<header><div class="brand">ARC LIGHT</div><nav><button id="pause" hidden>暂停 Ⅱ</button><button id="sound" aria-pressed="true">音乐 ON</button></nav></header>
+<div id="hud" hidden><div class="stat">GATE<span><strong id="gates">00</strong> / 32</span></div><div class="stat">HITS<strong id="score">00</strong></div></div>
+<div id="bottom" hidden>
+<button id="left" class="steer" aria-label="向左换道">←</button>
+<div id="dir"><span id="target">下一环</span><div id="lanes"><i></i><i></i><i></i></div></div>
+<button id="right" class="steer" aria-label="向右换道">→</button>
+</div>
+<div id="call"></div><div id="progress"></div>
+<main id="panel">
+<div><div class="eyebrow" id="tag">HELLO WORLD　 /　 弧光</div>
+<h1 id="title">ARC LIGHT</h1>
+<div id="notes">32 秒，穿过 32 道光环</div></div>
+<div><button id="start">开始竞速　/　START</button>
+<div class="help" id="info">按 ← → 或 A / D 换道，也可以轻触屏幕两侧<br>Follow the gold lane. Use arrows or tap to steer.</div></div>
+</main>
+<audio id="music" preload="auto" src="data:audio/mpeg;base64,__MP3__"></audio>
+<script>__JS__</script>
+<!--
+__Display_LICENSE__
+__SpaceMono_LICENSE__
+-->
+</body></html>

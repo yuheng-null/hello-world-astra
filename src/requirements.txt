@@ -1,0 +1,10 @@
+numpy==2.3.5
+scipy==1.15.3
+Pillow==12.3.0
+moderngl==5.13.0
+glcontext==3.0.0
+imageio-ffmpeg==0.6.0
+soundfile==0.14.0
+pyloudnorm==0.2.0
+mpmath==1.4.1
+av==15.1.0
